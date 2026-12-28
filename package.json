@@ -1,0 +1,61 @@
+{
+  "name": "google-home-instant-action",
+  "author": "Alexzoin",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Instant Action",
+    "uuid": "e4f7a219-8c3d-4b6e-9a12-7d5c3e8f1042",
+    "sdkVersion": "3",
+    "manifestVersion": 2,
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "capabilities": [
+      "configurable"
+    ],
+    "configPage": "config.html",
+    "messageKeys": [
+      "KEY_CMD",
+      "KEY_STATUS",
+      "KEY_ERROR_STAGE",
+      "KEY_MESSAGE",
+      "KEY_TARGET_NAME",
+      "KEY_ACTION_LABEL",
+      "KEY_MENU_AUTO_RUN",
+      "KEY_COLOR_BACKLIGHT"
+    ],
+    "usesPermissions": [
+      {
+        "name": "InvokeAction",
+        "plugin": "d93ea4f2-6bb2-4f51-a766-29dbe481c170",
+        "reason": "To execute your configured Google Home action",
+        "required": true
+      }
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "IMAGE_MENU_ICON",
+          "file": "images/menu_icon.png",
+          "menuIcon": true
+        }
+      ]
+    }
+  }
+}

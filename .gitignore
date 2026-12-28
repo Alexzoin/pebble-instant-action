@@ -1,0 +1,7 @@
+build/
+.waf-*
+.lock-waf_*
+node_modules/
+*.pbw
+*.log
+PROGRESS.md

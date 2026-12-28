@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instant Action Settings</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #efefef;
+      --card: #ffffff;
+      --border: #dcdcdc;
+      --text: #111111;
+      --muted: #5f6368;
+      --accent: #ff4700;
+      --accent-text: #ffffff;
+      --ok-bg: #e6f7ed;
+      --ok-fg: #0d6e34;
+      --err-bg: #fdecea;
+      --err-fg: #b91c1c;
+      --warn-bg: #fff6e0;
+      --warn-fg: #8a5300;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141414;
+        --card: #1f1f1f;
+        --border: #333333;
+        --text: #f3f3f3;
+        --muted: #a0a0a0;
+        --accent: #ff551a;
+        --ok-bg: rgba(0, 214, 91, 0.16);
+        --ok-fg: #7ce8a6;
+        --err-bg: rgba(255, 85, 85, 0.18);
+        --err-fg: #ff9999;
+        --warn-bg: rgba(255, 170, 0, 0.18);
+        --warn-fg: #ffd275;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 0 28px;
+      font: 15px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 18px 16px 16px;
+      margin-bottom: 14px;
+    }
+    .topbar-inner {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 2px;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 13px;
+    }
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 4px 2px -4px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .banner {
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .banner.ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .banner.err { background: var(--err-bg); color: var(--err-fg); }
+    .banner.warn { background: var(--warn-bg); color: var(--warn-fg); }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    select, input[type="number"], input[type="range"] {
+      width: 100%;
+      font-size: 15px;
+      color: var(--text);
+      background: transparent;
+    }
+    select, input[type="number"] {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--card);
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .row > * { flex: 1; }
+    .range-val {
+      flex: 0 0 54px;
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text);
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    button.small {
+      padding: 7px 11px;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+    button.danger {
+      color: var(--err-fg);
+      border-color: rgba(217, 48, 37, 0.45);
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .feedback {
+      min-height: 20px;
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: 8px;
+      padding: 0;
+    }
+    .feedback.ok { padding: 9px 11px; background: var(--ok-bg); color: var(--ok-fg); }
+    .feedback.err { padding: 9px 11px; background: var(--err-bg); color: var(--err-fg); }
+    .feedback.warn { padding: 9px 11px; background: var(--warn-bg); color: var(--warn-fg); }
+    .hidden { display: none !important; }
+    .summary {
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(128, 128, 128, 0.09);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .toggle-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 2px 0;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex: 0 0 auto;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 0.16s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+      transition: transform 0.16s ease;
+    }
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+    .switch input:disabled + .slider {
+      opacity: 0.55;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>Instant Action</h1>
+      <p class="subtitle">Google Home Instant Action for Pebble · by Alexzoin</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="section-title">Plugin Status</div>
+    <div class="card">
+      <div id="pluginBanner" class="banner warn">
+        <span id="pluginText">Connecting to Pebble app...</span>
+        <button id="refreshBtn" class="small" type="button" disabled>Refresh</button>
+      </div>
+      <div id="savedSummary" class="summary hidden"></div>
+    </div>
+
+    <div class="section-title">Target Action</div>
+    <div class="card" id="formCard">
+      <div>
+        <label for="targetSelect">Target Device or Automation</label>
+        <select id="targetSelect" disabled>
+          <option value="">Loading devices...</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="actionSelect">Action to Execute on Launch</label>
+        <select id="actionSelect" disabled>
+          <option value="">Select a target first</option>
+        </select>
+      </div>
+
+      <div id="brightnessGroup" class="hidden">
+        <label for="brightnessRange">Target Brightness</label>
+        <div class="row">
+          <input id="brightnessRange" type="range" min="0" max="100" step="5" value="100">
+          <span id="brightnessValue" class="range-val">100%</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="saveBtn" class="primary" type="button" disabled>Save Action</button>
+        <button id="testBtn" type="button" disabled>Test Now</button>
+      </div>
+
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="section-title">Watch Behavior</div>
+    <div class="card">
+      <label class="toggle-row" for="colorBacklightToggle" style="text-transform:none; letter-spacing:normal; margin-bottom:0;">
+        <div>
+          <div class="toggle-title">Colored backlight feedback</div>
+          <p class="note">
+            Flash the Pebble RGB backlight green on success and red on failure for quick
+            corner-of-the-eye confirmation.
+          </p>
+        </div>
+        <span class="switch">
+          <input id="colorBacklightToggle" type="checkbox" checked>
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <hr class="divider">
+
+      <label class="toggle-row" for="menuAutoRunToggle" style="text-transform:none; letter-spacing:normal; margin-bottom:0;">
+        <div>
+          <div class="toggle-title">Disable info screen when launched from app list</div>
+          <p class="note">
+            Off by default: opening Instant Action from the watch app list shows your selected action,
+            a Quick Launch reminder, and a Test button. Turn on to trigger immediately from the app list too.
+            Quick Launch always triggers immediately.
+          </p>
+        </div>
+        <span class="switch">
+          <input id="menuAutoRunToggle" type="checkbox">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <div id="prefsFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="section-title">Notes</div>
+    <div class="card">
+      <p class="note">
+        <strong>Lock &amp; Security PINs:</strong> PIN challenges (e.g., locks/garage) are handled
+        automatically using the PIN configured inside the official Google Home plugin settings.
+      </p>
+      <p class="note">
+        <strong>Quick Launch Setup:</strong> In the Pebble mobile app, bind <em>Instant Action</em> to a
+        Quick Launch shortcut (such as <code>Up + Down</code>) for eyes-free control.
+      </p>
+      <button id="clearBtn" class="danger small" type="button" disabled>Clear Saved Action</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var pluginBanner = document.getElementById('pluginBanner');
+      var pluginText = document.getElementById('pluginText');
+      var refreshBtn = document.getElementById('refreshBtn');
+      var savedSummary = document.getElementById('savedSummary');
+      var targetSelect = document.getElementById('targetSelect');
+      var actionSelect = document.getElementById('actionSelect');
+      var brightnessGroup = document.getElementById('brightnessGroup');
+      var brightnessRange = document.getElementById('brightnessRange');
+      var brightnessValue = document.getElementById('brightnessValue');
+      var saveBtn = document.getElementById('saveBtn');
+      var testBtn = document.getElementById('testBtn');
+      var clearBtn = document.getElementById('clearBtn');
+      var feedback = document.getElementById('feedback');
+      var colorBacklightToggle = document.getElementById('colorBacklightToggle');
+      var menuAutoRunToggle = document.getElementById('menuAutoRunToggle');
+      var prefsFeedback = document.getElementById('prefsFeedback');
+
+      var state = {
+        pluginInstalled: false,
+        devices: [],
+        automations: [],
+        config: null,
+        prefs: { menuAutoRun: false, colorBacklight: true },
+        targetsByKey: {}
+      };
+
+      function setBanner(kind, text) {
+        pluginBanner.className = 'banner ' + kind;
+        pluginText.textContent = text;
+      }
+
+      function setFeedback(kind, text) {
+        feedback.className = kind ? ('feedback ' + kind) : 'feedback';
+        feedback.textContent = text || '';
+      }
+
+      function setPrefsFeedback(kind, text) {
+        prefsFeedback.className = kind ? ('feedback ' + kind) : 'feedback';
+        prefsFeedback.textContent = text || '';
+      }
+
+      function targetKey(type, id) {
+        return type + '|' + id;
+      }
+
+      function actionLabel(action, args) {
+        switch (action) {
+          case 'toggle_power': return 'Toggle On / Off (Read + Invert)';
+          case 'turn_on': return 'Turn On';
+          case 'turn_off': return 'Turn Off';
+          case 'toggle_lock': return 'Toggle Lock / Unlock (Read + Invert)';
+          case 'lock': return 'Lock';
+          case 'unlock': return 'Unlock';
+          case 'toggle_mute': return 'Toggle Mute (Read + Invert)';
+          case 'set_brightness': return 'Set Brightness (' + ((args && args.brightness_pct != null) ? args.brightness_pct : 100) + '%)';
+          case 'media_control': {
+            var cmd = (args && args.command) || 'pause';
+            return 'Media: ' + cmd.charAt(0).toUpperCase() + cmd.slice(1);
+          }
+          case 'activate_scene': return 'Activate Scene';
+          case 'run_automation': return 'Run Automation';
+          default: return action || 'None';
+        }
+      }
+
+      function renderSummary(cfg) {
+        if (!cfg || !cfg.action) {
+          savedSummary.classList.add('hidden');
+          savedSummary.textContent = '';
+          clearBtn.disabled = true;
+          return;
+        }
+        savedSummary.classList.remove('hidden');
+        savedSummary.textContent = 'Saved: ' + (cfg.targetName || cfg.automationName || 'Unknown') +
+          ' — ' + actionLabel(cfg.action, cfg.args);
+        clearBtn.disabled = false;
+      }
+
+      function actionsForTarget(target) {
+        if (!target) return [];
+        if (target.targetType === 'automation') {
+          return [{ value: 'run_automation', label: 'Run Automation' }];
+        }
+
+        var caps = target.capabilities || [];
+        var has = function (name) { return caps.indexOf(name) !== -1; };
+        var actions = [];
+
+        if (has('scene')) {
+          actions.push({ value: 'activate_scene', label: 'Activate Scene' });
+        }
+        if (has('on_off')) {
+          actions.push({ value: 'toggle_power', label: 'Toggle On / Off (Read + Invert)' });
+          actions.push({ value: 'turn_on', label: 'Turn On' });
+          actions.push({ value: 'turn_off', label: 'Turn Off' });
+        }
+        if (has('brightness')) {
+          actions.push({ value: 'set_brightness', label: 'Set Brightness...' });
+        }
+        if (has('lock')) {
+          actions.push({ value: 'toggle_lock', label: 'Toggle Lock / Unlock (Read + Invert)' });
+          actions.push({ value: 'lock', label: 'Lock' });
+          actions.push({ value: 'unlock', label: 'Unlock (uses plugin PIN)' });
+        }
+        if (has('volume')) {
+          actions.push({ value: 'toggle_mute', label: 'Toggle Mute (Read + Invert)' });
+        }
+        if (has('media_transport')) {
+          actions.push({ value: 'media_control:pause', label: 'Media: Pause' });
+          actions.push({ value: 'media_control:play', label: 'Media: Play' });
+          actions.push({ value: 'media_control:stop', label: 'Media: Stop' });
+        }
+
+        // Fallback if Google Home didn't report granular capabilities
+        if (actions.length === 0) {
+          actions.push({ value: 'toggle_power', label: 'Toggle On / Off (Read + Invert)' });
+          actions.push({ value: 'turn_on', label: 'Turn On' });
+          actions.push({ value: 'turn_off', label: 'Turn Off' });
+        }
+        return actions;
+      }
+
+      function deviceSuffix(d) {
+        var bits = [];
+        if (d.online === false) bits.push('Offline');
+        else if (typeof d.locked === 'boolean') bits.push(d.locked ? 'Locked' : 'Unlocked');
+        else if (typeof d.on === 'boolean') bits.push(d.on ? 'On' : 'Off');
+        return bits.length ? (' [' + bits.join(', ') + ']') : '';
+      }
+
+      function populateTargets() {
+        state.targetsByKey = {};
+        targetSelect.innerHTML = '';
+
+        var placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = (state.devices.length + state.automations.length > 0)
+          ? 'Choose a device or automation...'
+          : 'No devices available';
+        targetSelect.appendChild(placeholder);
+
+        // Group devices by room
+        var rooms = {};
+        var roomOrder = [];
+        state.devices.forEach(function (d) {
+          var room = d.room || 'Unassigned';
+          if (!rooms[room]) {
+            rooms[room] = [];
+            roomOrder.push(room);
+          }
+          rooms[room].push(d);
+        });
+
+        roomOrder.forEach(function (room) {
+          var group = document.createElement('optgroup');
+          group.label = room;
+          rooms[room].forEach(function (d) {
+            var key = targetKey('device', d.instanceId);
+            state.targetsByKey[key] = {
+              targetType: 'device',
+              instanceId: d.instanceId,
+              targetName: d.name,
+              room: d.room,
+              deviceType: d.type,
+              capabilities: d.capabilities
+            };
+            var opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = d.name + deviceSuffix(d);
+            group.appendChild(opt);
+          });
+          targetSelect.appendChild(group);
+        });
+
+        if (state.automations.length > 0) {
+          var autoGroup = document.createElement('optgroup');
+          autoGroup.label = 'Household Automations';
+          state.automations.forEach(function (a) {
+            var key = targetKey('automation', a.instanceId || a.name);
+            state.targetsByKey[key] = {
+              targetType: 'automation',
+              instanceId: a.instanceId || a.name,
+              targetName: a.name,
+              automationName: a.name,
+              capabilities: []
+            };
+            var opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = a.name;
+            autoGroup.appendChild(opt);
+          });
+          targetSelect.appendChild(autoGroup);
+        }
+
+        // Preserve saved selection even if currently unavailable from API
+        var savedKey = '';
+        if (state.config && state.config.action) {
+          var id = state.config.targetType === 'automation'
+            ? (state.config.instanceId || state.config.automationName || state.config.targetName)
+            : state.config.instanceId;
+          savedKey = targetKey(state.config.targetType || 'device', id);
+          if (id && !state.targetsByKey[savedKey]) {
+            var savedGroup = document.createElement('optgroup');
+            savedGroup.label = 'Previously Saved';
+            state.targetsByKey[savedKey] = {
+              targetType: state.config.targetType || 'device',
+              instanceId: id,
+              targetName: state.config.targetName || state.config.automationName || id,
+              automationName: state.config.automationName || state.config.targetName || '',
+              room: state.config.room || '',
+              deviceType: state.config.deviceType || '',
+              capabilities: []
+            };
+            var opt = document.createElement('option');
+            opt.value = savedKey;
+            opt.textContent = state.targetsByKey[savedKey].targetName + ' (Saved)';
+            savedGroup.appendChild(opt);
+            targetSelect.appendChild(savedGroup);
+          }
+        }
+
+        var hasAny = Object.keys(state.targetsByKey).length > 0;
+        targetSelect.disabled = !hasAny;
+        if (savedKey && state.targetsByKey[savedKey]) {
+          targetSelect.value = savedKey;
+        }
+        populateActions(true);
+      }
+
+      function populateActions(restoreSaved) {
+        var key = targetSelect.value;
+        var target = state.targetsByKey[key];
+        actionSelect.innerHTML = '';
+
+        if (!target) {
+          var opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'Select a target first';
+          actionSelect.appendChild(opt);
+          actionSelect.disabled = true;
+          brightnessGroup.classList.add('hidden');
+          saveBtn.disabled = true;
+          testBtn.disabled = true;
+          return;
+        }
+
+        var list = actionsForTarget(target);
+        list.forEach(function (item) {
+          var opt = document.createElement('option');
+          opt.value = item.value;
+          opt.textContent = item.label;
+          actionSelect.appendChild(opt);
+        });
+
+        if (restoreSaved && state.config && state.config.action) {
+          var savedVal = state.config.action;
+          if (savedVal === 'media_control' && state.config.args && state.config.args.command) {
+            savedVal = 'media_control:' + state.config.args.command;
+          }
+          var found = list.some(function (i) { return i.value === savedVal; });
+          if (found) {
+            actionSelect.value = savedVal;
+          }
+          if (state.config.action === 'set_brightness' && state.config.args && state.config.args.brightness_pct != null) {
+            brightnessRange.value = String(state.config.args.brightness_pct);
+            brightnessValue.textContent = brightnessRange.value + '%';
+          }
+        }
+
+        actionSelect.disabled = false;
+        updateActionExtras();
+        saveBtn.disabled = false;
+        testBtn.disabled = !state.pluginInstalled;
+      }
+
+      function updateActionExtras() {
+        if (actionSelect.value === 'set_brightness') {
+          brightnessGroup.classList.remove('hidden');
+        } else {
+          brightnessGroup.classList.add('hidden');
+        }
+      }
+
+      function buildDraftConfig() {
+        var target = state.targetsByKey[targetSelect.value];
+        if (!target || !actionSelect.value) return null;
+
+        var rawAction = actionSelect.value;
+        var action = rawAction;
+        var args = {};
+
+        if (rawAction.indexOf('media_control:') === 0) {
+          action = 'media_control';
+          args.command = rawAction.split(':')[1];
+        } else if (rawAction === 'set_brightness') {
+          args.brightness_pct = parseInt(brightnessRange.value, 10);
+        }
+
+        return {
+          targetType: target.targetType,
+          instanceId: target.instanceId,
+          targetName: target.targetName,
+          automationName: target.targetType === 'automation' ? (target.automationName || target.targetName) : '',
+          room: target.room || '',
+          deviceType: target.deviceType || '',
+          action: action,
+          args: args
+        };
+      }
+
+      function applyReply(reply) {
+        reply = reply || {};
+        state.pluginInstalled = !!reply.pluginInstalled;
+        state.devices = reply.devices || [];
+        state.automations = reply.automations || [];
+        state.config = reply.config || null;
+        state.prefs = reply.prefs || { menuAutoRun: false, colorBacklight: true };
+        menuAutoRunToggle.checked = !!state.prefs.menuAutoRun;
+        colorBacklightToggle.checked = state.prefs.colorBacklight !== false;
+
+        refreshBtn.disabled = false;
+        renderSummary(state.config);
+
+        if (!reply.pluginInstalled) {
+          setBanner('err', reply.error || 'Official Google Home plugin not detected.');
+        } else if (reply.error) {
+          setBanner('warn', (reply.pluginName || 'Google Home') + ' plugin found, but: ' + reply.error);
+        } else {
+          var count = state.devices.length;
+          var aCount = state.automations.length;
+          var label = (reply.pluginName || 'Google Home') + ' connected · ' + count + ' device' + (count === 1 ? '' : 's');
+          if (aCount > 0) label += ', ' + aCount + ' automation' + (aCount === 1 ? '' : 's');
+          setBanner('ok', label);
+        }
+
+        populateTargets();
+      }
+
+      function loadState(type) {
+        refreshBtn.disabled = true;
+        setBanner('warn', 'Loading devices from Google Home plugin...');
+        setFeedback('', '');
+        Pebble.sendMessage('pkjs', { type: type }).then(applyReply, function (err) {
+          refreshBtn.disabled = false;
+          setBanner('err', 'Could not communicate with app: ' + (err && err.message ? err.message : String(err)));
+        });
+      }
+
+      targetSelect.addEventListener('change', function () {
+        setFeedback('', '');
+        populateActions(false);
+      });
+
+      actionSelect.addEventListener('change', function () {
+        setFeedback('', '');
+        updateActionExtras();
+      });
+
+      brightnessRange.addEventListener('input', function () {
+        brightnessValue.textContent = brightnessRange.value + '%';
+      });
+
+      refreshBtn.addEventListener('click', function () {
+        loadState('refresh');
+      });
+
+      function syncPrefsChange(changedEl, nextPrefs, okMessage) {
+        menuAutoRunToggle.disabled = true;
+        colorBacklightToggle.disabled = true;
+        setPrefsFeedback('warn', 'Syncing setting to watch...');
+        Pebble.sendMessage('pkjs', { type: 'set_prefs', prefs: nextPrefs }).then(function (reply) {
+          menuAutoRunToggle.disabled = false;
+          colorBacklightToggle.disabled = false;
+          state.prefs = (reply && reply.prefs) || nextPrefs;
+          menuAutoRunToggle.checked = !!state.prefs.menuAutoRun;
+          colorBacklightToggle.checked = state.prefs.colorBacklight !== false;
+          setPrefsFeedback('ok', okMessage);
+        }, function (err) {
+          menuAutoRunToggle.disabled = false;
+          colorBacklightToggle.disabled = false;
+          changedEl.checked = !changedEl.checked;
+          setPrefsFeedback('err', 'Failed to save setting: ' + (err && err.message ? err.message : String(err)));
+        });
+      }
+
+      colorBacklightToggle.addEventListener('change', function () {
+        var enabled = !!colorBacklightToggle.checked;
+        syncPrefsChange(
+          colorBacklightToggle,
+          { menuAutoRun: !!menuAutoRunToggle.checked, colorBacklight: enabled },
+          enabled
+            ? 'RGB backlight will flash green on success and red on failure.'
+            : 'Colored backlight feedback disabled.'
+        );
+      });
+
+      menuAutoRunToggle.addEventListener('change', function () {
+        var enabled = !!menuAutoRunToggle.checked;
+        syncPrefsChange(
+          menuAutoRunToggle,
+          { menuAutoRun: enabled, colorBacklight: !!colorBacklightToggle.checked },
+          enabled
+            ? 'App list launch will now trigger immediately.'
+            : 'App list launch will show the Quick Launch info & test screen.'
+        );
+      });
+
+      saveBtn.addEventListener('click', function () {
+        var draft = buildDraftConfig();
+        if (!draft) {
+          setFeedback('err', 'Choose a target and action before saving.');
+          return;
+        }
+        saveBtn.disabled = true;
+        setFeedback('warn', 'Saving...');
+        Pebble.sendMessage('pkjs', {
+          type: 'save',
+          config: draft,
+          prefs: {
+            menuAutoRun: !!menuAutoRunToggle.checked,
+            colorBacklight: !!colorBacklightToggle.checked
+          }
+        }).then(function (reply) {
+          saveBtn.disabled = false;
+          if (reply && reply.ok) {
+            state.config = reply.config;
+            if (reply.prefs) {
+              state.prefs = reply.prefs;
+              menuAutoRunToggle.checked = !!state.prefs.menuAutoRun;
+              colorBacklightToggle.checked = state.prefs.colorBacklight !== false;
+            }
+            renderSummary(state.config);
+            setFeedback('ok', 'Saved & synced! Launch Instant Action via Quick Launch to run.');
+          } else {
+            setFeedback('err', (reply && reply.error) || 'Failed to save configuration.');
+          }
+        }, function (err) {
+          saveBtn.disabled = false;
+          setFeedback('err', 'Save failed: ' + (err && err.message ? err.message : String(err)));
+        });
+      });
+
+      testBtn.addEventListener('click', function () {
+        var draft = buildDraftConfig();
+        if (!draft) {
+          setFeedback('err', 'Choose a target and action first.');
+          return;
+        }
+        testBtn.disabled = true;
+        setFeedback('warn', 'Running action via Google Home plugin...');
+        Pebble.sendMessage('pkjs', { type: 'test', config: draft }).then(function (reply) {
+          testBtn.disabled = !state.pluginInstalled;
+          if (reply && reply.ok) {
+            setFeedback('ok', 'Success: ' + (reply.message || 'Done'));
+          } else {
+            var prefix = reply && reply.stage ? ('[' + reply.stage + '] ') : '';
+            setFeedback('err', prefix + ((reply && reply.message) || 'Action failed'));
+          }
+        }, function (err) {
+          testBtn.disabled = !state.pluginInstalled;
+          setFeedback('err', 'Test failed: ' + (err && err.message ? err.message : String(err)));
+        });
+      });
+
+      clearBtn.addEventListener('click', function () {
+        clearBtn.disabled = true;
+        Pebble.sendMessage('pkjs', { type: 'clear' }).then(function () {
+          state.config = null;
+          renderSummary(null);
+          setFeedback('warn', 'Saved configuration cleared.');
+        }, function (err) {
+          clearBtn.disabled = false;
+          setFeedback('err', 'Clear failed: ' + (err && err.message ? err.message : String(err)));
+        });
+      });
+
+      Pebble.addEventListener('ready', function (event) {
+        if (event && event.target && event.target !== 'pkjs') return;
+        loadState('init');
+      });
+    })();
+  </script>
+</body>
+</html>
