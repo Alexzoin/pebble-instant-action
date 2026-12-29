@@ -1,5 +1,7 @@
 # Instant Action (Google Home for Pebble)
 
+**Install on your Pebble:** [RePebble Appstore — Instant Action](https://apps.repebble.com/instant-action_45125edce18c494790a878c1)
+
 Zero-interaction PebbleOS watchapp by **Alexzoin** supporting **all Pebble platforms** (`aplite`, `basalt`, `chalk`, `diorite`, `emery`, `flint`, `gabbro`) paired with the Core Devices Pebble mobile app (`v2.0.0+`).
 
 Bind **Instant Action** to a Quick Launch button shortcut (e.g., `Up + Down`) to trigger a pre-configured Google Home device, scene, or household automation through the official `googlehome` Pebble plugin—with distinct haptic pulses, green/red RGB backlight feedback on Pebble Time 2, a snappy animated confirmation screen, and automatic return to your watchface.
@@ -81,3 +83,7 @@ pebble install --cloudpebble --logs
 ```bash
 node test/pkjs.test.mjs
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).

@@ -5,6 +5,8 @@
 - **App Name:** `Instant Action`
 - **Author:** `Alexzoin`
 - **Version:** `1.0.0`
+- **Live Store URL:** https://apps.repebble.com/instant-action_45125edce18c494790a878c1
+- **Source URL:** https://github.com/Alexzoin/pebble-instant-action
 - **Suggested Category:** `Tools & Utilities` (or `Remotes`)
 - **Small Icon (80×80):** `store/icon_small_80x80.png`
 - **Large Icon (144×144):** `store/icon_large_144x144.png`
