@@ -5,3 +5,4 @@ node_modules/
 *.pbw
 *.log
 PROGRESS.md
+docs/
